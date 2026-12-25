@@ -67,16 +67,18 @@ public class TileEntitySoulBrazier extends TileThaumcraft implements IEssentiaTr
         nbttagcompound.setInteger("currentEssentia", currentEssentia);
         nbttagcompound.setInteger("currentVis", currentVis);
         nbttagcompound.setBoolean("active", active);
-        NBTTagCompound gameProfile = new NBTTagCompound();
-        NBTUtil.func_152460_a(gameProfile, owner);
-        nbttagcompound.setTag("owner", gameProfile);
+        if (owner != null) {
+            NBTTagCompound gameProfile = new NBTTagCompound();
+            NBTUtil.func_152460_a(gameProfile, owner);
+            nbttagcompound.setTag("owner", gameProfile);
+        }
     }
 
     public boolean setActive(EntityPlayer player) {
         if (worldObj.isRemote) {
             return false;
         }
-        if (!EntityPlayer.func_146094_a(player.getGameProfile()).equals(owner.getId())) {
+        if (owner == null || !EntityPlayer.func_146094_a(player.getGameProfile()).equals(owner.getId())) {
             player.addChatComponentMessage(new ChatComponentTranslation("soulbrazier.invalidplayer"));
             return false;
         }
@@ -108,7 +110,7 @@ public class TileEntitySoulBrazier extends TileThaumcraft implements IEssentiaTr
 
         super.updateEntity();
 
-        if (this.owner != null) {
+        if (this.owner != null && this.owner.getId() != null) {
             EntityPlayerMP onlinePlayer = SaveUtils.getPlayerByUUID(this.owner.getId());
             if (onlinePlayer != null && !Objects.equals(this.owner.getName(), onlinePlayer.getDisplayName())) {
                 this.owner = onlinePlayer.getGameProfile();
